@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethio Qatar Market — v3</title>
+  <style>
+    :root {
+      --royal: #0047ab;
+      --royal-dark: #003380;
+      --royal-soft: #eef4ff;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #ecfdf3;
+      --warn: #92400e;
+      --warn-bg: #fffbeb;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; font-family: "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    header {
+      background: linear-gradient(135deg, var(--royal), var(--royal-dark));
+      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 30;
+      box-shadow: 0 4px 12px rgba(0, 51, 128, 0.18);
+    }
+    .hdr { max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-circle {
+      width: 38px; height: 38px; border-radius: 11px; background: rgba(255,255,255,0.2);
+      display: grid; place-items: center; font-size: 20px; font-weight: 800;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; background: rgba(0,0,0,0.16); padding: 4px; border-radius: 12px; }
+    .tab {
+      border: 0; padding: 8px 14px; border-radius: 9px; font-weight: 700; cursor: pointer;
+      background: transparent; color: #e2e8f0; font-size: 13px; transition: 0.15s;
+    }
+    .tab.active { background: #fff; color: var(--royal); box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+
+    .wrap { max-width: 1160px; margin: 18px auto 40px; padding: 0 14px; }
+    .banner {
+      background: var(--warn-bg); border: 1px solid #fcd34d; color: var(--warn);
+      padding: 11px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 355px; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .card h3 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .addr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .pill {
+      border: 1px solid var(--border); background: #fff; padding: 8px 14px; border-radius: 999px;
+      font-weight: 700; cursor: pointer; font-size: 13px; color: var(--text); transition: 0.15s;
+    }
+    .pill.active { background: var(--royal); color: #fff; border-color: var(--royal); }
+
+    .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .store-card {
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 13px; cursor: pointer;
+      background: #fff; transition: 0.15s;
+    }
+    .store-card:hover { border-color: var(--royal); }
+    .store-card.sel { border-color: var(--royal); background: var(--royal-soft); }
+    .store-icon {
+      width: 44px; height: 44px; border-radius: 12px; background: var(--royal-soft);
+      display: grid; place-items: center; font-size: 22px; margin-bottom: 8px;
+    }
+
+    .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+    .prod-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 13px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px; background: #fff;
+    }
+    .prod-top { display: flex; gap: 10px; align-items: center; }
+    .prod-emoji {
+      width: 46px; height: 46px; border-radius: 12px; background: #f8fafc;
+      border: 1px solid var(--border); display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+    }
+    .price-tag { font-weight: 800; color: var(--royal); font-size: 15px; }
+
+    .btn {
+      border: 0; border-radius: 10px; padding: 9px 13px; font-weight: 700; cursor: pointer;
+      background: var(--royal); color: #fff; font-size: 13px; transition: 0.15s;
+    }
+    .btn:hover { background: var(--royal-dark); }
+    .btn.ok { background: var(--ok); }
+    .btn.gray { background: #e2e8f0; color: var(--text); }
+    .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+    input, select {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px;
+      margin-top: 7px; font-size: 13px; background: #fff;
+    }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13px; gap: 6px;
+    }
+    .sticky-cart { position: sticky; top: 82px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 700px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi {
+      background: linear-gradient(135deg, #ffffff, var(--royal-soft));
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+    .kpi strong { font-size: 22px; color: var(--royal); display: block; margin-top: 4px; }
+
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--warn-bg); color: var(--warn); }
+    .badge.ready { background: var(--ok-bg); color: var(--ok); }
+    .list-row {
+      border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .link-box {
+      background: #f8fafc; border: 1px dashed var(--border); border-radius: 10px;
+      padding: 9px 11px; font-size: 12px; word-break: break-all; margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr">
+      <div class="brand">
+        <div class="logo-circle">ኢ</div>
+        <div>
+          <div style="font-weight:800;font-size:17px;">Ethio Qatar Market</div>
+          <div id="hdrSub" style="font-size:12px;color:#dbeafe;">የዶሃ ኢትዮጵያውያን ሱቆች መድረክ (v3)</div>
+        </div>
+      </div>
+      <div class="tabs" id="roleTabs">
+        <button class="tab active" id="tBuyer" onclick="setRole('buyer')">🛍️ ደንበኛ</button>
+        <button class="tab" id="tVendor" onclick="setRole('vendor')">🏪 ባለሱቅ</button>
+        <button class="tab" id="tAdmin" onclick="setRole('admin')">🛡️ አድሚን</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="banner">
+      <span id="statusBannerText"><strong>ቅድመ ማስታወቂያ / ሙከራ፡</strong> ክፍያ በካሽ (Cash) እና አቅርቦት በሱቁ ሾፌር ነው።</span>
+      <span class="badge ready" id="hdrCommBadge">ኮሚሽን: 10%</span>
+    </div>
+
+    <!-- 1. BUYER VIEW -->
+    <section id="roleBuyer" class="grid-2">
+      <div>
+        <div class="card">
+          <h3>ምድቦች</h3>
+          <div class="row" id="buyerCats"></div>
+        </div>
+
+        <div class="card">
+          <h3>የተፈቀዱ ሱቆች እና ሬስቶራንቶች</h3>
+          <div class="store-grid" id="buyerStores"></div>
+        </div>
+
+        <div class="card">
+          <h3 id="buyerStoreTitle">ምርቶች</h3>
+          <div class="prod-grid" id="buyerProducts"></div>
+        </div>
+      </div>
+
+      <aside class="card sticky-cart">
+        <h3>🛒 ቅርጫት (Cart)</h3>
+        <div id="cartLines" class="muted">ምንም ምርት አልተመረጠም</div>
+        <div style="margin-top:12px;padding-top:10px;border-top:2px solid var(--border);display:flex;justify-content:space-between;font-weight:800;font-size:16px;">
+          <span>ጠቅላላ ድምር</span>
+          <span id="cartSum" style="color:var(--royal);">0 QAR</span>
+        </div>
+        <div class="muted" style="margin-top:4px;font-size:12px;">ክፍያ: በካሽ ለሱቁ ሾፌር (Cash on Delivery)</div>
+
+        <input id="cName" placeholder="የደንበኛ ስም" />
+        <input id="cPhone" placeholder="ስልክ ቁጥር (ለምሳሌ፡ +974 55xx xxxx)" />
+        <div class="addr-grid">
+          <input id="cZone" placeholder="Zone (ዞን)" />
+          <input id="cStreet" placeholder="Street (መንገድ)" />
+          <input id="cBuilding" placeholder="Building (ሕንጻ)" />
+        </div>
+        <input id="cArea" placeholder="አካባቢ / ተጨማሪ ማስታወሻ (ለምሳሌ፡ Muaither, Flat 4)" />
+
+        <button class="btn" style="width:100%;margin-top:12px;padding:11px;" onclick="submitOrder()">ትዕዛዝ አስገባ (Order)</button>
+        <div id="cMsg" class="muted" style="margin-top:8px;color:var(--ok);font-weight:700;"></div>
+      </aside>
+    </section>
+
+    <!-- 2. VENDOR VIEW -->
+    <section id="roleVendor" style="display:none;">
+      <div class="card">
+        <h3>🏪 የባለሱቅ / ሬስቶራንት ዳሽቦርድ</h3>
+        <label class="muted">የሚያስተዳድሩትን ሱቅ ይምረጡ፡</label>
+        <select id="vStoreSelect" onchange="renderVendor()"></select>
+      </div>
+
+      <div class="card">
+        <h3>➕ አዲስ ምርት ጨምር</h3>
+        <div class="row">
+          <input id="vProdName" placeholder="የምርት ስም (ለምሳሌ፡ ሚጥሚጣ 500g)" style="flex:2;min-width:180px;" />
+          <input id="vProdPrice" type="number" placeholder="ዋጋ (QAR)" style="flex:1;min-width:100px;" />
+          <button class="btn" onclick="addVendorProduct()" style="margin-top:7px;">ጨምር</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📦 የመጡ ትዕዛዞች (ከኳታር አድራሻ ጋር)</h3>
+        <div id="vendorOrders"></div>
+      </div>
+    </section>
+
+    <!-- 3. ADMIN VIEW -->
+    <section id="roleAdmin" style="display:none;">
+      <div class="kpi-grid">
+        <div class="kpi"><span class="muted">ጠቅላላ ትዕዛዞች</span><strong id="kOrders">0</strong></div>
+        <div class="kpi"><span class="muted">ጠቅላላ ሽያጭ</span><strong id="kSales">0 QAR</strong></div>
+        <div class="kpi"><span class="muted">ግምታዊ ኮሚሽን</span><strong id="kComm">0 QAR</strong></div>
+      </div>
+
+      <div class="card">
+        <h3>🔗 የተለያዩ የመግቢያ ሊንኮች (Separate Role Links)</h3>
+        <div class="muted">ለደንበኛ፣ ለባለሱቅ እና ለአድሚን የተለያዩ ሊንኮችን እዚህ ማየትና መቅዳት ትችላለህ (Standalone Mode ሲበራ ሌሎች ታቦች ይደበቃሉ)።</div>
+        <div style="margin-top:10px;">
+          <strong>የደንበኛ ሊንክ (Customer):</strong>
+          <div class="link-box" id="linkBuyer"></div>
+        </div>
+        <div style="margin-top:8px;">
+          <strong>የባለሱቅ ሊንክ (Vendor):</strong>
+          <div class="link-box" id="linkVendor"></div>
+        </div>
+        <div style="margin-top:8px;">
+          <strong>የአድሚን ሊንክ (Admin):</strong>
+          <div class="link-box" id="linkAdmin"></div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <label class="muted" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="standaloneToggle" style="width:auto;margin:0;" onchange="toggleStandalone()" />
+            Standalone ሊንክ ሁነታ (የአሁኑን ሚና ታብ ብቻ አሳይ)
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>⚙️ የኮሚሽን መቶኛ እና የማስታወቂያ መልዕክት</h3>
+        <div class="row">
+          <input id="admCommRate" type="number" min="0" max="50" style="max-width:120px;margin-top:0;" />
+          <input id="admBannerInput" placeholder="የማስታወቂያ መልዕክት..." style="flex:1;min-width:220px;margin-top:0;" />
+          <button class="btn" onclick="updateAdminSettings()">አስቀምጥ</button>
+          <button class="btn gray" onclick="resetDemo()">ዳግም አስጀምር</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🏪 የሱቆች ሁኔታ እና የኮሚሽን ማጠቃለያ</h3>
+        <div id="adminStores"></div>
+      </div>
+
+      <div class="card">
+        <h3>📋 ሁሉም ትዕዛዞች (ሪፖርት)</h3>
+        <div id="adminOrders"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const KEY = 'ethio_qatar_demo_v3';
+    const DEFAULT_STATE = {
+      commRate: 10,
+      bannerText: 'ቅድመ ማስታወቂያ / ሙከራ፡ ክፍያ በካሽ (Cash) እና አቅርቦት በሱቁ ሾፌር ነው።',
+      standalone: false,
+      selectedCat: 'all',
+      selectedStoreId: 's1',
+      cart: [],
+      stores: [
+        {
+          id: 's1', cat: 'baltina', icon: '🌶️', name: 'ሰላም ባልትና', area: 'Al Mansoura', active: true,
+          products: [
+            { id: 'p1', emoji: '🫘', name: 'የተፈጨ ሽሮ (1kg)', price: 65 },
+            { id: 'p2', emoji: '🌶️', name: 'በርበሬ (1kg)', price: 85 },
+            { id: 'p3', emoji: '🌽', name: 'የገብስ ቆሎ (500g)', price: 30 },
+            { id: 'p4', emoji: '☕', name: 'የተቆላ ቡና (1kg)', price: 75 }
+          ]
+        },
+        {
+          id: 's2', cat: 'clothes', icon: '👗', name: 'ትዝታ ባህላዊ አልባሳት', area: 'Al Wakrah Rd', active: true,
+          products: [
+            { id: 'p5', emoji: '👗', name: 'የጥልፍ ቀሚስ', price: 350 },
+            { id: 'p6', emoji: '🧣', name: 'ሽፎን (ዘመናዊ)', price: 140 },
+            { id: 'p7', emoji: '🤍', name: 'ነጠላ (ጥጥ)', price: 95 }
+          ]
+        },
+        {
+          id: 's3', cat: 'food', icon: '🍲', name: 'ራስ ደጀን ሬስቶራንት', area: 'Al Sadd', active: true,
+          products: [
+            { id: 'p8', emoji: '🥩', name: 'ስፔሻል ክትፎ', price: 85 },
+            { id: 'p9', emoji: '🍳', name: 'የበግ ጥብስ', price: 75 },
+            { id: 'p10', emoji: '🥘', name: 'ፍርፍር (በስጋ)', price: 50 }
+          ]
+        }
+      ],
+      orders: [
+        {
+          id: 'ORD-101', storeId: 's1', buyer: 'ሰላም', phone: '+974 5500 1122',
+          zone: '55', street: '240', building: '18', area: 'Muaither',
+          items: ['የተፈጨ ሽሮ (1kg) x1'], total: 65, status: 'Pending'
+        }
+      ]
+    };
+
+    let state = loadState();
+    function loadState() {
+      try { return { ...structuredClone(DEFAULT_STATE), ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; }
+      catch { return structuredClone(DEFAULT_STATE); }
+    }
+    function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
+    function resetDemo() { state = structuredClone(DEFAULT_STATE); saveState(); renderAll(); }
+
+    function getRoleFromHash() {
+      const h = (location.hash || '').replace('#', '').toLowerCase();
+      if (['buyer', 'vendor', 'admin'].includes(h)) return h;
+      return 'buyer';
+    }
+
+    function setRole(role) {
+      location.hash = role;
+      renderRoleVisibility();
+    }
+
+    function renderRoleVisibility() {
+      const role = getRoleFromHash();
+      ['buyer','vendor','admin'].forEach(r => {
+        const el = document.getElementById('role' + r[0].toUpperCase() + r.slice(1));
+        el.style.display = (r === role) ? (r === 'buyer' ? 'grid' : 'block') : 'none';
+        document.getElementById('t' + r[0].toUpperCase() + r.slice(1)).classList.toggle('active', r === role);
+      });
+      document.getElementById('roleTabs').style.display = state.standalone ? 'none' : 'flex';
+      const labels = { buyer: 'የደንበኛ ገጽ', vendor: 'የባለሱቅ ዳሽቦርድ', admin: 'የአድሚን መቆጣጠሪያ' };
+      document.getElementById('hdrSub').textContent = `Ethio Qatar Market • ${labels[role]}`;
+      renderAll();
+    }
+
+    function formatAddress(o) {
+      const parts = [];
+      if (o.zone) parts.push(`Zone ${o.zone}`);
+      if (o.street) parts.push(`St ${o.street}`);
+      if (o.building) parts.push(`Bldg ${o.building}`);
+      if (o.area) parts.push(o.area);
+      return parts.join(', ') || 'Doha';
+    }
+
+    function renderAll() {
+      document.getElementById('hdrCommBadge').textContent = `ኮሚሽን: ${state.commRate}%`;
+      document.getElementById('statusBannerText').innerHTML = `<strong>ማሳሰቢያ፡</strong> ${state.bannerText}`;
+      renderBuyer();
+      renderVendorSelect();
+      renderVendor();
+      renderAdmin();
+    }
+
+    function renderBuyer() {
+      const cats = [
+        { id: 'all', name: 'ሁሉም' },
+        { id: 'baltina', name: '🌶️ ባልትና' },
+        { id: 'clothes', name: '👗 ባህላዊ ልብስ' },
+        { id: 'food', name: '🍲 ሬስቶራንት' }
+      ];
+      document.getElementById('buyerCats').innerHTML = cats.map(c =>
+        `<button class="pill ${state.selectedCat === c.id ? 'active' : ''}" onclick="setCat('${c.id}')">${c.name}</button>`
+      ).join('');
+
+      const activeStores = state.stores.filter(s => s.active && (state.selectedCat === 'all' || s.cat === state.selectedCat));
+      if (!activeStores.some(s => s.id === state.selectedStoreId) && activeStores[0]) state.selectedStoreId = activeStores[0].id;
+
+      document.getElementById('buyerStores').innerHTML = activeStores.map(s =>
+        `<div class="store-card ${s.id === state.selectedStoreId ? 'sel' : ''}" onclick="pickStore('${s.id}')">
+          <div class="store-icon">${s.icon || '🏪'}</div>
+          <div style="font-weight:800;font-size:15px;">${s.name}</div>
+          <div class="muted">${s.area} • ${s.products.length} ምርቶች</div>
+        </div>`
+      ).join('') || '<div class="muted">የጸደቀ ሱቅ የለም።</div>';
+
+      const store = activeStores.find(s => s.id === state.selectedStoreId);
+      document.getElementById('buyerStoreTitle').textContent = store ? `${store.icon || ''} ${store.name} — ምርቶች` : 'ምርቶች';
+      document.getElementById('buyerProducts').innerHTML = store ? store.products.map(p =>
+        `<div class="prod-card">
+          <div class="prod-top">
+            <div class="prod-emoji">${p.emoji || '📦'}</div>
+            <div>
+              <div style="font-weight:700;font-size:14px;">${p.name}</div>
+              <div class="price-tag">${p.price} QAR</div>
+            </div>
+          </div>
+          <button class="btn" onclick="addCart('${store.id}','${p.id}')">+ ቅርጫት ውስጥ ጨምር</button>
+        </div>`
+      ).join('') : '';
+
+      renderCart();
+    }
+
+    function setCat(c) { state.selectedCat = c; saveState(); renderBuyer(); }
+    function pickStore(id) { state.selectedStoreId = id; saveState(); renderBuyer(); }
+
+    function addCart(storeId, prodId) {
+      if (state.cart.length && state.cart[0].storeId !== storeId) {
+        if (!confirm('ቅርጫትዎ ውስጥ ከሌላ ሱቅ የተመረጠ ምርት አለ። ይቀየር?')) return;
+        state.cart = [];
+      }
+      const store = state.stores.find(s => s.id === storeId);
+      const prod = store.products.find(p => p.id === prodId);
+      const ex = state.cart.find(x => x.prodId === prodId);
+      if (ex) ex.qty += 1;
+      else state.cart.push({ storeId, storeName: store.name, prodId, name: prod.name, price: prod.price, qty: 1 });
+      saveState(); renderCart();
+    }
+
+    function changeQty(prodId, delta) {
+      const idx = state.cart.findIndex(x => x.prodId === prodId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveState(); renderCart();
+    }
+
+    function renderCart() {
+      const el = document.getElementById('cartLines');
+      if (!state.cart.length) {
+        el.textContent = 'ምንም ምርት አልተመረጠም';
+        document.getElementById('cartSum').textContent = '0 QAR';
+        return;
+      }
+      el.innerHTML = state.cart.map(x =>
+        `<div class="cart-item">
+          <div style="flex:1;"><strong>${x.name}</strong><div class="muted">${x.price} QAR</div></div>
+          <div class="row" style="gap:4px;">
+            <button class="btn gray sm" onclick="changeQty('${x.prodId}', -1)">-</button>
+            <strong style="min-width:18px;text-align:center;">${x.qty}</strong>
+            <button class="btn gray sm" onclick="changeQty('${x.prodId}', 1)">+</button>
+          </div>
+          <strong>${x.price * x.qty}</strong>
+        </div>`
+      ).join('');
+      const sum = state.cart.reduce((a,b) => a + b.price*b.qty, 0);
+      document.getElementById('cartSum').textContent = `${sum} QAR`;
+    }
+
+    function submitOrder() {
+      const msg = document.getElementById('cMsg');
+      if (!state.cart.length) { msg.style.color = '#b91c1c'; msg.textContent = 'መጀመሪያ ምርት ይምረጡ።'; return; }
+      const buyer = document.getElementById('cName').value.trim() || 'Demo ደንበኛ';
+      const phone = document.getElementById('cPhone').value.trim() || '-';
+      const zone = document.getElementById('cZone').value.trim();
+      const street = document.getElementById('cStreet').value.trim();
+      const building = document.getElementById('cBuilding').value.trim();
+      const area = document.getElementById('cArea').value.trim() || 'Doha';
+      const total = state.cart.reduce((a,b) => a + b.price*b.qty, 0);
+      const ord = {
+        id: 'ORD-' + Math.floor(200 + Math.random()*799),
+        storeId: state.cart[0].storeId,
+        buyer, phone, zone, street, building, area,
+        items: state.cart.map(x => `${x.name} x${x.qty}`),
+        total, status: 'Pending'
+      };
+      state.orders.unshift(ord);
+      state.cart = [];
+      saveState(); renderCart(); renderVendor(); renderAdmin();
+      msg.style.color = 'var(--ok)';
+      msg.textContent = `✅ ትዕዛዝ ${ord.id} ተልኳል። አድራሻ፡ ${formatAddress(ord)}`;
+    }
+
+    function renderVendorSelect() {
+      const sel = document.getElementById('vStoreSelect');
+      const cur = sel.value;
+      sel.innerHTML = state.stores.map(s => `<option value="${s.id}">${s.icon || ''} ${s.name} (${s.area})</option>`).join('');
+      if (cur) sel.value = cur;
+    }
+
+    function addVendorProduct() {
+      const storeId = document.getElementById('vStoreSelect').value;
+      const name = document.getElementById('vProdName').value.trim();
+      const price = Number(document.getElementById('vProdPrice').value);
+      if (!name || !price) return;
+      const store = state.stores.find(s => s.id === storeId);
+      store.products.push({ id: 'p' + Date.now(), emoji: '📦', name, price });
+      document.getElementById('vProdName').value = '';
+      document.getElementById('vProdPrice').value = '';
+      saveState(); renderBuyer();
+    }
+
+    function setOrderReady(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (o) { o.status = 'Ready'; saveState(); renderVendor(); renderAdmin(); }
+    }
+
+    function renderVendor() {
+      const storeId = document.getElementById('vStoreSelect').value;
+      const list = state.orders.filter(o => o.storeId === storeId);
+      document.getElementById('vendorOrders').innerHTML = list.length ? list.map(o =>
+        `<div class="list-row" style="flex-direction:column;align-items:stretch;">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${o.id} • ${o.buyer} (${o.phone})</strong>
+            <span class="badge ${o.status==='Ready'?'ready':''}">${o.status==='Ready'?'ተዘጋጅቷል (Ready)':'በመጠበቅ ላይ (Pending)'}</span>
+          </div>
+          <div class="muted">📍 ${formatAddress(o)}</div>
+          <div class="muted">${o.items.join(', ')}</div>
+          <div class="row" style="justify-content:space-between;margin-top:4px;">
+            <strong style="color:var(--royal);">${o.total} QAR (Cash)</strong>
+            ${o.status!=='Ready' ? `<button class="btn ok sm" onclick="setOrderReady('${o.id}')">ተዘጋጅቷል በል</button>` : '<span class="muted">ለሾፌር ተሰጥቷል</span>'}
+          </div>
+        </div>`
+      ).join('') : '<div class="muted">ለዚህ ሱቅ ትዕዛዝ የለም።</div>';
+    }
+
+    function renderAdmin() {
+      const base = location.href.split('#')[0];
+      document.getElementById('linkBuyer').textContent = base + '#buyer';
+      document.getElementById('linkVendor').textContent = base + '#vendor';
+      document.getElementById('linkAdmin').textContent = base + '#admin';
+      document.getElementById('standaloneToggle').checked = !!state.standalone;
+
+      document.getElementById('admCommRate').value = state.commRate;
+      document.getElementById('admBannerInput').value = state.bannerText;
+
+      const sales = state.orders.reduce((a,b) => a + b.total, 0);
+      const comm = Math.round(sales * (state.commRate / 100));
+      document.getElementById('kOrders').textContent = state.orders.length;
+      document.getElementById('kSales').textContent = `${sales} QAR`;
+      document.getElementById('kComm').textContent = `${comm} QAR`;
+
+      document.getElementById('adminStores').innerHTML = state.stores.map(s => {
+        const sSales = state.orders.filter(o => o.storeId === s.id).reduce((a,b) => a + b.total, 0);
+        const sComm = Math.round(sSales * (state.commRate / 100));
+        return `<div class="list-row">
+          <div>
+            <strong>${s.icon || ''} ${s.name}</strong> <span class="muted">(${s.active?'ጸድቋል':'ታግዷል'})</span>
+            <div class="muted">ሽያጭ: ${sSales} QAR • ኮሚሽን: ${sComm} QAR</div>
+          </div>
+          <button class="btn gray sm" onclick="toggleStore('${s.id}')">${s.active?'አግድ':'አጽድቅ'}</button>
+        </div>`;
+      }).join('');
+
+      document.getElementById('adminOrders').innerHTML = state.orders.map(o => {
+        const st = state.stores.find(s => s.id === o.storeId);
+        const c = Math.round(o.total * (state.commRate / 100));
+        return `<div class="list-row">
+          <div>
+            <strong>${o.id}</strong> • ${st ? st.name : o.storeId} • ${o.total} QAR <span class="muted">(ኮሚሽን ~${c} QAR)</span>
+            <div class="muted">📍 ${formatAddress(o)} • 📞 ${o.phone}</div>
+          </div>
+          <span class="badge ${o.status==='Ready'?'ready':''}">${o.status}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleStandalone() {
+      state.standalone = document.getElementById('standaloneToggle').checked;
+      saveState();
+      renderRoleVisibility();
+    }
+
+    function toggleStore(id) {
+      const s = state.stores.find(x => x.id === id);
+      if (s) { s.active = !s.active; saveState(); renderAdmin(); renderBuyer(); }
+    }
+
+    function updateAdminSettings() {
+      const v = Number(document.getElementById('admCommRate').value);
+      const b = document.getElementById('admBannerInput').value.trim();
+      if (!Number.isNaN(v) && v >= 0 && v <= 50) state.commRate = v;
+      if (b) state.bannerText = b;
+      saveState();
+      renderAll();
+    }
+
+    window.addEventListener('hashchange', renderRoleVisibility);
+    renderRoleVisibility();
+  </script>
+</body>
+</html>
