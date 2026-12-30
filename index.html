@@ -34,7 +34,8 @@
       width: 38px; height: 38px; border-radius: 11px; background: rgba(255,255,255,0.2);
       display: grid; place-items: center; font-size: 20px; font-weight: 800;
     }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; background: rgba(0,0,0,0.16); padding: 4px; border-radius: 12px; }
+    .tabs { display: none; gap: 6px; flex-wrap: wrap; background: rgba(0,0,0,0.16); padding: 4px; border-radius: 12px; }
+    .tabs.show-tabs { display: flex; }
     .tab {
       border: 0; padding: 8px 14px; border-radius: 9px; font-weight: 700; cursor: pointer;
       background: transparent; color: #e2e8f0; font-size: 13px; transition: 0.15s;
@@ -148,7 +149,7 @@
 
   <div class="wrap">
     <div class="banner">
-      <span id="statusBannerText"><strong>ቅድመ ማስታወቂያ / ሙከራ፡</strong> ክፍያ በካሽ (Cash) እና አቅርቦት በሱቁ ሾፌር ነው።</span>
+      <span id="statusBannerText"><strong>ቅድመ ማስታወቂያ / ሙከራ፡</strong> ይህ የሙከራ ገጽ ነው፤ ሕጋዊ ፈቃድና ሱቆች እስኪደራጁ ትዕዛዝ አይቀበልም።</span>
       <span class="badge ready" id="hdrCommBadge">ኮሚሽን: 10%</span>
     </div>
 
@@ -159,12 +160,10 @@
           <h3>ምድቦች</h3>
           <div class="row" id="buyerCats"></div>
         </div>
-
         <div class="card">
           <h3>የተፈቀዱ ሱቆች እና ሬስቶራንቶች</h3>
           <div class="store-grid" id="buyerStores"></div>
         </div>
-
         <div class="card">
           <h3 id="buyerStoreTitle">ምርቶች</h3>
           <div class="prod-grid" id="buyerProducts"></div>
@@ -189,7 +188,7 @@
         </div>
         <input id="cArea" placeholder="አካባቢ / ተጨማሪ ማስታወሻ (ለምሳሌ፡ Muaither, Flat 4)" />
 
-        <button class="btn" style="width:100%;margin-top:12px;padding:11px;" onclick="submitOrder()">ትዕዛዝ አስገባ (Order)</button>
+        <button class="btn" style="width:100%;margin-top:12px;padding:11px;" onclick="submitOrder()">ትዕዛዝ አስገባ (Demo)</button>
         <div id="cMsg" class="muted" style="margin-top:8px;color:var(--ok);font-weight:700;"></div>
       </aside>
     </section>
@@ -201,7 +200,6 @@
         <label class="muted">የሚያስተዳድሩትን ሱቅ ይምረጡ፡</label>
         <select id="vStoreSelect" onchange="renderVendor()"></select>
       </div>
-
       <div class="card">
         <h3>➕ አዲስ ምርት ጨምር</h3>
         <div class="row">
@@ -210,7 +208,6 @@
           <button class="btn" onclick="addVendorProduct()" style="margin-top:7px;">ጨምር</button>
         </div>
       </div>
-
       <div class="card">
         <h3>📦 የመጡ ትዕዛዞች (ከኳታር አድራሻ ጋር)</h3>
         <div id="vendorOrders"></div>
@@ -224,30 +221,19 @@
         <div class="kpi"><span class="muted">ጠቅላላ ሽያጭ</span><strong id="kSales">0 QAR</strong></div>
         <div class="kpi"><span class="muted">ግምታዊ ኮሚሽን</span><strong id="kComm">0 QAR</strong></div>
       </div>
-
       <div class="card">
         <h3>🔗 የተለያዩ የመግቢያ ሊንኮች (Separate Role Links)</h3>
-        <div class="muted">ለደንበኛ፣ ለባለሱቅ እና ለአድሚን የተለያዩ ሊንኮችን እዚህ ማየትና መቅዳት ትችላለህ (Standalone Mode ሲበራ ሌሎች ታቦች ይደበቃሉ)።</div>
-        <div style="margin-top:10px;">
-          <strong>የደንበኛ ሊንክ (Customer):</strong>
-          <div class="link-box" id="linkBuyer"></div>
-        </div>
-        <div style="margin-top:8px;">
-          <strong>የባለሱቅ ሊንክ (Vendor):</strong>
-          <div class="link-box" id="linkVendor"></div>
-        </div>
-        <div style="margin-top:8px;">
-          <strong>የአድሚን ሊንክ (Admin):</strong>
-          <div class="link-box" id="linkAdmin"></div>
-        </div>
+        <div class="muted">በነባሪ ለእያንዳንዱ ሚና የራሱ ገጽ ብቻ ይታያል። ሁሉንም ታቦች ለማየት ከታች ያለውን አማራጭ ማብራት ትችላለህ።</div>
+        <div style="margin-top:10px;"><strong>የደንበኛ ሊንክ (Customer):</strong><div class="link-box" id="linkBuyer"></div></div>
+        <div style="margin-top:8px;"><strong>የባለሱቅ ሊንክ (Vendor):</strong><div class="link-box" id="linkVendor"></div></div>
+        <div style="margin-top:8px;"><strong>የአድሚን ሊንክ (Admin):</strong><div class="link-box" id="linkAdmin"></div></div>
         <div class="row" style="margin-top:10px;">
           <label class="muted" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-            <input type="checkbox" id="standaloneToggle" style="width:auto;margin:0;" onchange="toggleStandalone()" />
-            Standalone ሊንክ ሁነታ (የአሁኑን ሚና ታብ ብቻ አሳይ)
+            <input type="checkbox" id="showAllTabsToggle" style="width:auto;margin:0;" onchange="toggleShowAllTabs()" />
+            ሁሉንም ታቦች አሳይ (ለአድሚን ሙከራ ብቻ)
           </label>
         </div>
       </div>
-
       <div class="card">
         <h3>⚙️ የኮሚሽን መቶኛ እና የማስታወቂያ መልዕክት</h3>
         <div class="row">
@@ -257,16 +243,8 @@
           <button class="btn gray" onclick="resetDemo()">ዳግም አስጀምር</button>
         </div>
       </div>
-
-      <div class="card">
-        <h3>🏪 የሱቆች ሁኔታ እና የኮሚሽን ማጠቃለያ</h3>
-        <div id="adminStores"></div>
-      </div>
-
-      <div class="card">
-        <h3>📋 ሁሉም ትዕዛዞች (ሪፖርት)</h3>
-        <div id="adminOrders"></div>
-      </div>
+      <div class="card"><h3>🏪 የሱቆች ሁኔታ እና የኮሚሽን ማጠቃለያ</h3><div id="adminStores"></div></div>
+      <div class="card"><h3>📋 ሁሉም ትዕዛዞች (ሪፖርት)</h3><div id="adminOrders"></div></div>
     </section>
   </div>
 
@@ -274,8 +252,8 @@
     const KEY = 'ethio_qatar_demo_v3';
     const DEFAULT_STATE = {
       commRate: 10,
-      bannerText: 'ቅድመ ማስታወቂያ / ሙከራ፡ ክፍያ በካሽ (Cash) እና አቅርቦት በሱቁ ሾፌር ነው።',
-      standalone: false,
+      bannerText: 'ይህ የሙከራ/ማሳያ (Demo) ገጽ ነው፤ ሕጋዊ ፈቃድና ሱቆች እስኪደራጁ ድረስ ትዕዛዝ አይቀበልም።',
+      showAllTabs: false,
       selectedCat: 'all',
       selectedStoreId: 's1',
       cart: [],
@@ -323,7 +301,10 @@
     function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
     function resetDemo() { state = structuredClone(DEFAULT_STATE); saveState(); renderAll(); }
 
-    function getRoleFromHash() {
+    function getRoleFromUrl() {
+      const params = new URLSearchParams(location.search);
+      const q = (params.get('role') || '').toLowerCase();
+      if (['buyer', 'vendor', 'admin'].includes(q)) return q;
       const h = (location.hash || '').replace('#', '').toLowerCase();
       if (['buyer', 'vendor', 'admin'].includes(h)) return h;
       return 'buyer';
@@ -335,14 +316,15 @@
     }
 
     function renderRoleVisibility() {
-      const role = getRoleFromHash();
+      const role = getRoleFromUrl();
       ['buyer','vendor','admin'].forEach(r => {
         const el = document.getElementById('role' + r[0].toUpperCase() + r.slice(1));
         el.style.display = (r === role) ? (r === 'buyer' ? 'grid' : 'block') : 'none';
         document.getElementById('t' + r[0].toUpperCase() + r.slice(1)).classList.toggle('active', r === role);
       });
-      document.getElementById('roleTabs').style.display = state.standalone ? 'none' : 'flex';
-      const labels = { buyer: 'የደንበኛ ገጽ', vendor: 'የባለሱቅ ዳሽቦርድ', admin: 'የአድሚን መቆጣጠሪያ' };
+      const tabsEl = document.getElementById('roleTabs');
+      tabsEl.classList.toggle('show-tabs', role === 'admin' && !!state.showAllTabs);
+      const labels = { buyer: 'የደንበኛ ገጽ (ማሳያ)', vendor: 'የባለሱቅ ዳሽቦርድ', admin: 'የአድሚን መቆጣጠሪያ' };
       document.getElementById('hdrSub').textContent = `Ethio Qatar Market • ${labels[role]}`;
       renderAll();
     }
@@ -472,7 +454,7 @@
       state.cart = [];
       saveState(); renderCart(); renderVendor(); renderAdmin();
       msg.style.color = 'var(--ok)';
-      msg.textContent = `✅ ትዕዛዝ ${ord.id} ተልኳል። አድራሻ፡ ${formatAddress(ord)}`;
+      msg.textContent = `✅ የሙከራ ትዕዛዝ ${ord.id} ተመዝግቧል። አድራሻ፡ ${formatAddress(ord)}`;
     }
 
     function renderVendorSelect() {
@@ -519,11 +501,11 @@
     }
 
     function renderAdmin() {
-      const base = location.href.split('#')[0];
-      document.getElementById('linkBuyer').textContent = base + '#buyer';
-      document.getElementById('linkVendor').textContent = base + '#vendor';
-      document.getElementById('linkAdmin').textContent = base + '#admin';
-      document.getElementById('standaloneToggle').checked = !!state.standalone;
+      const base = location.origin + location.pathname;
+      document.getElementById('linkBuyer').textContent = base + '?role=buyer';
+      document.getElementById('linkVendor').textContent = base + '?role=vendor';
+      document.getElementById('linkAdmin').textContent = base + '?role=admin';
+      document.getElementById('showAllTabsToggle').checked = !!state.showAllTabs;
 
       document.getElementById('admCommRate').value = state.commRate;
       document.getElementById('admBannerInput').value = state.bannerText;
@@ -559,8 +541,8 @@
       }).join('');
     }
 
-    function toggleStandalone() {
-      state.standalone = document.getElementById('standaloneToggle').checked;
+    function toggleShowAllTabs() {
+      state.showAllTabs = document.getElementById('showAllTabsToggle').checked;
       saveState();
       renderRoleVisibility();
     }
