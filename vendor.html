@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Dashboard — Ethio Qatar Market</title>
+  <script src="./supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg:#f5f6fa; --card:#fff; --ink:#141824; --muted:#5f677a; --line:#e3e7f0; --accent:#0b57d0; --ok:#0f7a3c; --err:#b42318; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:1040px; margin:24px auto; padding:0 16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+    h1,h2,h3 { margin:0 0 10px; }
+    .muted { color:var(--muted); font-size:14px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+    input,select,button { padding:10px 12px; border-radius:8px; border:1px solid var(--line); font-size:14px; }
+    button { background:var(--accent); color:#fff; border:none; cursor:pointer; font-weight:600; }
+    button.secondary { background:#eef1f7; color:var(--ink); }
+    button.danger { background:var(--err); }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+    th,td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:12px; background:#eef3ff; color:var(--accent); font-weight:600; }
+    .msg { padding:10px 12px; border-radius:8px; margin-top:10px; font-size:14px; display:none; }
+    .msg.ok { display:block; background:#ecfdf3; color:var(--ok); border:1px solid #abefc6; }
+    .msg.err { display:block; background:#fef3f2; color:var(--err); border:1px solid #fecdca; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+      <div>
+        <h1>የባለሱቅ ዳሽቦርድ (Vendor Portal)</h1>
+        <div class="muted">Ethio Qatar Market — የራስዎን ሱቅ ምርቶችና ትዕዛዞች ያስተዳድሩ</div>
+      </div>
+      <div class="row">
+        <a href="./index.html" class="muted">ወደ ገዢ ገጽ</a>
+        <button id="logoutBtn" class="secondary hidden" type="button">ውጣ (Logout)</button>
+      </div>
+    </div>
+
+    <!-- Login Box -->
+    <div id="loginCard" class="card" style="max-width:440px; margin:28px auto;">
+      <h2>የባለሱቅ መግቢያ</h2>
+      <p class="muted">በSupabase Auth የተመዘገበውን የሱቅዎን ኢሜይልና ፓስወርድ ያስገቡ።</p>
+      <form id="loginForm">
+        <div style="margin-bottom:10px;">
+          <input id="email" type="email" placeholder="vendor@ethioqatar.com" required style="width:100%;" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <input id="password" type="password" placeholder="Password" required style="width:100%;" />
+        </div>
+        <button type="submit" style="width:100%;">ግባ (Sign In)</button>
+      </form>
+      <div id="loginMsg" class="msg"></div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashCard" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <div class="badge" id="storeBadge">Store</div>
+            <h2 id="storeTitle" style="margin-top:6px;">ሱቅ</h2>
+            <div class="muted" id="userEmail"></div>
+          </div>
+          <button id="refreshBtn" class="secondary" type="button">አድስ (Refresh)</button>
+        </div>
+        <div id="dashMsg" class="msg"></div>
+      </div>
+
+      <!-- Add / Edit Product -->
+      <div class="card">
+        <h3 id="formTitle">አዲስ ምርት ጨምር</h3>
+        <form id="productForm">
+          <input type="hidden" id="prodId" />
+          <div class="grid">
+            <input id="prodName" type="text" placeholder="የምርት ስም (ምሳሌ፡ በርበሬ 1kg)" required />
+            <input id="prodPrice" type="number" step="0.01" placeholder="ዋጋ (QAR)" required />
+            <input id="prodStock" type="number" placeholder="ክምችት (Stock)" value="10" />
+            <input id="prodImage" type="url" placeholder="የፎቶ ሊንክ (Optional URL)" />
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button type="submit" id="saveProdBtn">ምርት አስቀምጥ</button>
+            <button type="button" id="cancelEditBtn" class="secondary hidden">ሰርዝ</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Products Table -->
+      <div class="card">
+        <h3>የሱቅ ምርቶች</h3>
+        <table>
+          <thead>
+            <tr><th>ምርት</th><th>ዋጋ (QAR)</th><th>ክምችት</th><th>እርምጃ</th></tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Orders Table -->
+      <div class="card">
+        <h3>የሱቅ ትዕዛዞች</h3>
+        <table>
+          <thead>
+            <tr><th>ትዕዛዝ ID</th><th>ደንበኛ</th><th>ድምር</th><th>ሁኔታ</th><th>ቀይር</th></tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cfg = window.SUPABASE_CONFIG || {};
+    const sb = supabase.createClient(cfg.url, cfg.anonKey);
+
+    let currentStoreId = null;
+
+    const showMsg = (el, text, isErr = false) => {
+      el.textContent = text;
+      el.className = 'msg ' + (isErr ? 'err' : 'ok');
+    };
+
+    const loginCard = document.getElementById('loginCard');
+    const dashCard = document.getElementById('dashCard');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginMsg = document.getElementById('loginMsg');
+    const dashMsg = document.getElementById('dashMsg');
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginMsg.className = 'msg';
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        console.error('Login error:', error);
+        showMsg(loginMsg, 'መግባት አልተሳካም፡ ' + error.message, true);
+        return;
+      }
+      await loadDashboard();
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      await sb.auth.signOut();
+      currentStoreId = null;
+      dashCard.classList.add('hidden');
+      logoutBtn.classList.add('hidden');
+      loginCard.classList.remove('hidden');
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
+
+    async function loadDashboard() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+
+      const { data: mapping, error: mapErr } = await sb
+        .from('vendor_stores')
+        .select('store_id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (mapErr || !mapping) {
+        console.error('vendor_stores error:', mapErr);
+        showMsg(loginMsg, 'ይህ መለያ ከየትኛውም ሱቅ ጋር አልተያያዘም (vendor_stores ያረጋግጡ)።', true);
+        return;
+      }
+
+      currentStoreId = mapping.store_id;
+      loginCard.classList.add('hidden');
+      dashCard.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+
+      document.getElementById('storeBadge').textContent = 'Store ID: ' + currentStoreId;
+      document.getElementById('userEmail').textContent = user.email;
+
+      const { data: store } = await sb.from('stores').select('*').eq('id', currentStoreId).maybeSingle();
+      document.getElementById('storeTitle').textContent = store?.name || store?.cat || currentStoreId;
+
+      await Promise.all([loadProducts(), loadOrders()]);
+    }
+
+    async function loadProducts() {
+      const { data, error } = await sb
+        .from('products')
+        .select('*')
+        .eq('store_id', currentStoreId)
+        .order('id', { ascending: false });
+
+      const body = document.getElementById('productsBody');
+      if (error) {
+        console.error('Products error:', error);
+        showMsg(dashMsg, 'ምርቶችን ማምጣት አልተቻለም፡ ' + error.message, true);
+        return;
+      }
+      body.innerHTML = (data || []).map(p => `
+        <tr>
+          <td>${escapeHtml(p.name || '')}</td>
+          <td>${p.price ?? ''}</td>
+          <td>${p.stock ?? '-'}</td>
+          <td class="row">
+            <button class="secondary" type="button" onclick='editProduct(${JSON.stringify(p)})'>አስተካክል</button>
+            <button class="danger" type="button" onclick="deleteProduct('${p.id}')">አጥፋ</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="muted">ምንም ምርት የለም።</td></tr>';
+    }
+
+    window.editProduct = (p) => {
+      document.getElementById('formTitle').textContent = 'ምርት አስተካክል';
+      document.getElementById('prodId').value = p.id;
+      document.getElementById('prodName').value = p.name || '';
+      document.getElementById('prodPrice').value = p.price ?? '';
+      document.getElementById('prodStock').value = p.stock ?? 0;
+      document.getElementById('prodImage').value = p.image_url || '';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+    };
+
+    document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+    function resetForm() {
+      document.getElementById('formTitle').textContent = 'አዲስ ምርት ጨምር';
+      document.getElementById('prodId').value = '';
+      document.getElementById('productForm').reset();
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    document.getElementById('productForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      dashMsg.className = 'msg';
+      const id = document.getElementById('prodId').value;
+      const payload = {
+        store_id: currentStoreId,
+        name: document.getElementById('prodName').value.trim(),
+        price: Number(document.getElementById('prodPrice').value),
+        stock: Number(document.getElementById('prodStock').value || 0),
+        image_url: document.getElementById('prodImage').value.trim() || null
+      };
+
+      const res = id
+        ? await sb.from('products').update(payload).eq('id', id)
+        : await sb.from('products').insert(payload);
+
+      if (res.error) {
+        console.error('Save product error:', res.error);
+        showMsg(dashMsg, 'ማስቀመጥ አልተሳካም፡ ' + res.error.message, true);
+        return;
+      }
+      resetForm();
+      showMsg(dashMsg, 'ምርቱ በትክክል ተቀምጧል።');
+      await loadProducts();
+    });
+
+    window.deleteProduct = async (id) => {
+      if (!confirm('ይህን ምርት ማጥፋት እርግጠኛ ነህ?')) return;
+      const { error } = await sb.from('products').delete().eq('id', id);
+      if (error) {
+        console.error('Delete error:', error);
+        showMsg(dashMsg, 'ማጥፋት አልተሳካም፡ ' + error.message, true);
+        return;
+      }
+      showMsg(dashMsg, 'ምርቱ ተሰርዟል።');
+      await loadProducts();
+    };
+
+    async function loadOrders() {
+      const { data, error } = await sb
+        .from('orders')
+        .select('*')
+        .eq('store_id', currentStoreId)
+        .order('created_at', { ascending: false });
+
+      const body = document.getElementById('ordersBody');
+      if (error) {
+        console.error('Orders error:', error);
+        return;
+      }
+      body.innerHTML = (data || []).map(o => `
+        <tr>
+          <td>${String(o.id).slice(0, 8)}</td>
+          <td>${escapeHtml(o.customer_name || o.customer_phone || '-')}</td>
+          <td>${o.total ?? ''}</td>
+          <td><span class="badge">${escapeHtml(o.status || 'pending')}</span></td>
+          <td>
+            <select onchange="updateOrderStatus('${o.id}', this.value)">
+              ${['pending','confirmed','delivered','cancelled'].map(st =>
+                `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`
+              ).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="muted">ምንም ትዕዛዝ የለም።</td></tr>';
+    }
+
+    window.updateOrderStatus = async (id, status) => {
+      const { error } = await sb.from('orders').update({ status }).eq('id', id);
+      if (error) {
+        console.error('Order update error:', error);
+        showMsg(dashMsg, 'የትዕዛዝ ሁኔታ መቀየር አልተሳካም፡ ' + error.message, true);
+        return;
+      }
+      showMsg(dashMsg, 'የትዕዛዝ ሁኔታ ተቀይሯል።');
+      await loadOrders();
+    };
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
