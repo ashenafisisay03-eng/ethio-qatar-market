@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ethio Qatar Market — v4</title>
+  <title>Ethio Qatar Market — v5</title>
   <style>
     :root {
       --royal: #0047ab;
@@ -132,7 +132,11 @@
       background: var(--ok-bg); border: 1px solid #86efac; color: var(--ok);
       padding: 12px; border-radius: 12px; margin-top: 10px; text-align: center;
     }
-    .pin-code { font-size: 26px; font-weight: 900; letter-spacing: 5px; margin: 4px 0; }
+    .pin-code { font-size: 24px; font-weight: 900; letter-spacing: 5px; margin: 4px 0; }
+    .pin-chip {
+      background: var(--royal-soft); border: 1px solid #bfdbfe; color: var(--royal);
+      padding: 4px 10px; border-radius: 8px; font-weight: 800; letter-spacing: 2px; font-size: 13px;
+    }
     .link-box {
       background: #f8fafc; border: 1px dashed var(--border); border-radius: 10px;
       padding: 9px 11px; font-size: 12px; word-break: break-all; margin-top: 6px;
@@ -146,7 +150,7 @@
         <div class="logo-circle">ኢ</div>
         <div>
           <div style="font-weight:800;font-size:17px;">Ethio Qatar Market</div>
-          <div id="hdrSub" style="font-size:12px;color:#dbeafe;">የዶሃ ኢትዮጵያውያን ሱቆች መድረክ (v4)</div>
+          <div id="hdrSub" style="font-size:12px;color:#dbeafe;">የዶሃ ኢትዮጵያውያን ሱቆች መድረክ (v5)</div>
         </div>
       </div>
       <div class="tabs" id="roleTabs">
@@ -177,6 +181,17 @@
         <div class="card">
           <h3 id="buyerStoreTitle">ምርቶች</h3>
           <div class="prod-grid" id="buyerProducts"></div>
+        </div>
+        <div class="card">
+          <h3>
+            <span>📦 የእኔ ትዕዛዞች (My Orders &amp; Delivery PIN)</span>
+            <button class="btn gray sm" onclick="refreshData()">🔄 ሪፍሬሽ (Refresh)</button>
+          </h3>
+          <div class="muted" style="margin-bottom:8px;">
+            ትዕዛዝዎ እስኪረከብ ድረስ እዚህ ይቆያል። ሾፌሩ ሲደርስ የ4-ዲጂት ኮድዎን ይስጡት።
+          </div>
+          <div id="buyerActiveOrders"></div>
+          <div id="buyerDoneOrders" style="margin-top:10px;"></div>
         </div>
       </div>
 
@@ -228,6 +243,9 @@
 
       <div class="card">
         <h3>📦 ንቁ ትዕዛዞች (Active Orders)</h3>
+        <div class="muted" style="margin-bottom:8px;">
+          እቃውን ሲያስረክቡ ኮዱ በግልጽ አይታይም — <strong>ከደንበኛው የሰሙትን 4-ዲጂት PIN</strong> ብቻ ያስገቡ።
+        </div>
         <div id="vendorActiveOrders"></div>
       </div>
 
@@ -250,7 +268,7 @@
           <span>🔗 የተለያዩ የመግቢያ ሊንኮች</span>
           <button class="btn gray sm" onclick="refreshData()">🔄 ሪፍሬሽ (Refresh)</button>
         </h3>
-        <div class="muted">እያንዳንዱ ባለሱቅ የራሱን ሱቅ ብቻ እንዲያይ <code>&store=s1</code> ሊንኩን ይስጡት።</div>
+        <div class="muted">እያንዳንዱ ባለሱቅ የራሱን ሱቅ ብቻ እንዲያይ <code>&amp;store=s1</code> ሊንኩን ይስጡት።</div>
         <div style="margin-top:10px;"><strong>የደንበኛ ሊንክ (Customer):</strong><div class="link-box" id="linkBuyer"></div></div>
         <div style="margin-top:8px;"><strong>የሰላም ባልትና ሊንክ (Vendor s1):</strong><div class="link-box" id="linkV1"></div></div>
         <div style="margin-top:8px;"><strong>የትዝታ አልባሳት ሊንክ (Vendor s2):</strong><div class="link-box" id="linkV2"></div></div>
@@ -281,7 +299,7 @@
   </div>
 
   <script>
-    const KEY = 'ethio_qatar_demo_v4';
+    const KEY = 'ethio_qatar_demo_v5';
     const DEFAULT_STATE = {
       commRate: 10,
       bannerText: 'ይህ የሙከራ/ማሳያ (Demo) ገጽ ነው፤ ሕጋዊ ፈቃድና ሱቆች እስኪደራጁ ድረስ ትዕዛዝ አይቀበልም።',
@@ -424,6 +442,39 @@
       ).join('') : '';
 
       renderCart();
+      renderBuyerOrders();
+    }
+
+    function renderBuyerOrders() {
+      const activeList = state.orders.filter(o => o.status !== 'Completed');
+      const doneList = state.orders.filter(o => o.status === 'Completed');
+
+      document.getElementById('buyerActiveOrders').innerHTML = activeList.length ? activeList.map(o => {
+        const st = state.stores.find(s => s.id === o.storeId);
+        const badgeCls = o.status === 'On the Way' ? 'way' : '';
+        const statusTxt = o.status === 'On the Way' ? '🚚 በመንገድ ላይ (On the Way)' : '🕒 አዲስ ትዕዛዝ (Pending)';
+        return `<div class="list-row" style="flex-direction:column;align-items:stretch;">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${o.id} • ${st ? st.name : o.storeId}</strong>
+            <span class="badge ${badgeCls}">${statusTxt}</span>
+          </div>
+          <div class="muted">${o.items.join(', ')} • <strong>${o.total} QAR</strong></div>
+          <div class="row" style="justify-content:space-between;margin-top:4px;">
+            <span class="muted">📍 ${formatAddress(o)}</span>
+            <span class="pin-chip">🔑 PIN: ${o.pin}</span>
+          </div>
+        </div>`;
+      }).join('') : '<div class="muted">በመጠባበቅ ላይ ያለ ትዕዛዝ የለም።</div>';
+
+      document.getElementById('buyerDoneOrders').innerHTML = doneList.length
+        ? `<div class="muted" style="font-weight:700;margin-bottom:6px;">የተረከቡ ትዕዛዞች</div>` + doneList.slice(0, 5).map(o => {
+            const st = state.stores.find(s => s.id === o.storeId);
+            return `<div class="list-row">
+              <div><strong>${o.id}</strong> • ${st ? st.name : o.storeId} • ${o.total} QAR</div>
+              <span class="badge done">✅ ተረክቧል</span>
+            </div>`;
+          }).join('')
+        : '';
     }
 
     function setCat(c) { state.selectedCat = c; saveState(); renderBuyer(); }
@@ -495,11 +546,11 @@
       };
       state.orders.unshift(ord);
       state.cart = [];
-      saveState(); renderCart(); renderVendor(); renderAdmin();
+      saveState(); renderCart(); renderBuyerOrders(); renderVendor(); renderAdmin();
       msg.innerHTML = `
         <div class="pin-box">
           <div style="font-weight:700;">✅ ትዕዛዝ ${ord.id} ተመዝግቧል!</div>
-          <div class="muted" style="font-size:12px;">እቃው ሲደርስዎ ይህን ኮድ ለሾፌሩ ይስጡ፦</div>
+          <div class="muted" style="font-size:12px;">እቃው ሲደርስዎ ይህን ኮድ ለሾፌሩ ይስጡ (ከታች በ«የእኔ ትዕዛዞች» ውስጥም ይቆያል)፦</div>
           <div class="pin-code">${ord.pin}</div>
           <div style="font-size:12px;">📍 ${formatAddress(ord)}</div>
         </div>
@@ -541,7 +592,7 @@
 
     function dispatchOrder(id) {
       const o = state.orders.find(x => x.id === id);
-      if (o) { o.status = 'On the Way'; saveState(); renderVendor(); renderAdmin(); }
+      if (o) { o.status = 'On the Way'; saveState(); renderBuyerOrders(); renderVendor(); renderAdmin(); }
     }
 
     function confirmDelivery(id) {
@@ -550,11 +601,11 @@
       const input = document.getElementById('pin_' + id);
       const entered = input ? input.value.trim() : '';
       if (entered !== o.pin) {
-        alert(`የገባው ኮድ ትክክል አይደለም! (ለሙከራ ኮዱ: ${o.pin})`);
+        alert('የገባው 4-ዲጂት PIN ትክክል አይደለም! ከደንበኛው የሰሙትን ኮድ ያረጋግጡ።');
         return;
       }
       o.status = 'Completed';
-      saveState(); renderVendor(); renderAdmin();
+      saveState(); renderBuyerOrders(); renderVendor(); renderAdmin();
     }
 
     function renderVendor() {
@@ -577,7 +628,7 @@
             ${o.status === 'Pending'
               ? `<button class="btn warn sm" onclick="dispatchOrder('${o.id}')">🚚 ለሾፌር ተሰጥቷል</button>`
               : `<div class="row" style="gap:6px;">
-                   <input id="pin_${o.id}" placeholder="4-ዲጂት PIN (${o.pin})" style="width:150px;margin-top:0;padding:5px 8px;" />
+                   <input id="pin_${o.id}" inputmode="numeric" maxlength="4" placeholder="4-ዲጂት PIN ይሙሉ" style="width:155px;margin-top:0;padding:5px 8px;" />
                    <button class="btn ok sm" onclick="confirmDelivery('${o.id}')">✅ ተረክቧል / ዝጋ</button>
                  </div>`
             }
